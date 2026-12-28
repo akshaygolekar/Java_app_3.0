@@ -101,15 +101,20 @@ pipeline{
                }
             }
         }
-         stage('Docker Image Scan: trivy '){
-         when { expression {  params.action == 'create' } }
-            steps{
-               script{
-                   
-                   dockerImageScan("${params.ImageName}","${params.ImageTag}","${params.DockerHubUser}")
-               }
-            }
+         stage('Docker Image Scan: trivy') {
+    steps {
+        script {
+            sh '''
+                mkdir -p /var/tmp/trivy-tmp
+                export TMPDIR=/var/tmp/trivy-tmp
+
+                trivy --config /dev/null \
+                --ignorefile /dev/null \
+                image --scanners vuln akshay0551/javapp:v1
+            '''
         }
+    }
+}
         stage('Docker Image Push : DockerHub '){
          when { expression {  params.action == 'create' } }
             steps{
